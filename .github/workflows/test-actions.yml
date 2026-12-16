@@ -1,0 +1,27 @@
+name: test actions
+
+on:
+  push:
+    paths:
+      - 'actions/**'
+      - '.github/workflows/test-actions.yml'
+  pull_request:
+    paths:
+      - 'actions/**'
+      - '.github/workflows/test-actions.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      # The actions run on the runner's own Node, so they use nothing beyond
+      # the standard library: no install step, here or there.
+      - run: node --test 'actions/**/*.test.mjs'

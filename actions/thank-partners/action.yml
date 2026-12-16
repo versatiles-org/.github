@@ -1,0 +1,43 @@
+# Thanks the Partner sponsors ($500/month and up) in a release's notes, as the
+# Partner tier on GitHub Sponsors, Open Collective and versatiles.org promises.
+#
+# Call it in a job of its own, after the job that publishes the release, so a
+# problem here can never hold back a release or an npm publish:
+#
+#   thank-partners:
+#     needs: publish
+#     runs-on: ubuntu-latest
+#     permissions:
+#       contents: write # edits the release notes
+#     steps:
+#       - uses: versatiles-org/.github/actions/thank-partners@main
+#         with:
+#           tag: ${{ github.ref_name }}
+#
+# Without Partners, or if versatiles.org can't be reached, the notes stay as
+# they are. A re-run replaces the thanks instead of adding them twice.
+
+name: Thank Partner sponsors
+description: Thanks the Partner sponsors listed on versatiles.org in a GitHub release's notes.
+
+inputs:
+  tag:
+    description: Tag of the release to edit.
+    required: true
+  repository:
+    description: Repository of the release, as owner/name.
+    default: ${{ github.repository }}
+  token:
+    description: Token with contents:write on that repository.
+    default: ${{ github.token }}
+
+runs:
+  using: composite
+  steps:
+    - name: Thank Partner sponsors
+      shell: bash
+      env:
+        TAG: ${{ inputs.tag }}
+        GH_REPO: ${{ inputs.repository }}
+        GH_TOKEN: ${{ inputs.token }}
+      run: node "$GITHUB_ACTION_PATH/thank-partners.mjs"
